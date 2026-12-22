@@ -7,14 +7,6 @@ import { ChatProvider } from "@/contexts/ChatContext"
 import Chat from "./chat"
 
 export default function Providers({ children }: { children: React.ReactNode }) {
-  const [mounted, setMounted] = useState(false)
-
-  useEffect(() => {
-    setMounted(true)
-  }, [])
-
-  if (!mounted) return null
-
   return (
     <ThemeProvider
       attribute="class"
@@ -33,8 +25,13 @@ export default function Providers({ children }: { children: React.ReactNode }) {
 
 function ThemedToaster() {
   const { resolvedTheme } = useTheme()
+  const [mounted, setMounted] = useState(false)
 
-  if (!resolvedTheme) return null
+  useEffect(() => {
+    setMounted(true)
+  }, [])
+
+  if (!mounted || !resolvedTheme) return null
 
   return (
     <Toaster
