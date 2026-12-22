@@ -1,6 +1,34 @@
 {
   "projects": [
     {
+      "name": "KailyMail",
+      "description": "A self-hosted alternative to Google Workspace featuring custom domain email, calendar, Drive, booking, and built-in AI agents with MCP support. Deployable on Cloudflare Workers, Docker, or Vercel.",
+      "image": "/projects/kailymail.png",
+      "href": "https://github.com/VaibhavKatariya/KailyMail",
+      "tags": [
+        "Next.js",
+        "TypeScript",
+        "TailwindCSS",
+        "Cloudflare",
+        "Drizzle ORM",
+        "AI",
+        "MCP",
+        "Full-Stack"
+      ],
+      "links": [
+        {
+          "name": "Source",
+          "href": "https://github.com/VaibhavKatariya/KailyMail",
+          "icon": "github"
+        },
+        {
+          "name": "Demo",
+          "href": "https://mail.kaily.in/",
+          "icon": "external-link"
+        }
+      ]
+    },
+    {
       "name": "GhostChat",
       "description": "A real-time chat application for temporary conversations. Users can create private chat rooms, communicate in real time, and let conversations automatically disappear after the room expires.",
       "image": "/projects/ghostchat.png",
