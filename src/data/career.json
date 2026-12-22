@@ -1,11 +1,27 @@
 {
   "career": [
     {
+      "name": "Software Engineering Intern",
+      "href": "#",
+      "title": "OneHouze",
+      "logo": "/career/onehouze.webp",
+      "start": "May 2026",
+      "end": "Jul 2026",
+      "description": [
+        "Built Pragya (FastAPI, Qdrant, PostgreSQL) with JWT authentication and three-tier access filtering (company, department, personal) enforced at query time",
+        "Engineered hybrid retrieval (BM25 keyword + dense vector search via reciprocal rank fusion, optional cross-encoder reranking) over an end-to-end ingestion pipeline (256-token children under 1024-token parents)",
+        "Automated GitHub Actions CI on pushes and PRs (ruff, 13 pytest tests, ESLint, production build) to enforce quality gates before merge",
+        "Containerized Qdrant, FastAPI, and Next.js via Docker Compose with named volumes and automatic restart policies for service recovery",
+        "Benchmarked RAG setups with RAGAS and two independent LLM judges (hybrid 0.914 vs. dense 0.903; reranking dropped faithfulness from 0.890 to 0.777), reporting small-sample caveats"
+      ]
+    },
+    {
       "name": "Core Team Member (Tech)",
       "href": "https://gdsc-jiit128.tech/",
       "title": "Google Developer Student Clubs JIIT 128",
       "logo": "/career/dsc_jiit_logo.jpeg",
       "start": "Sept 2024",
+      "end": "Oct 2026",
       "description": [
         "Built and maintained the official website of the club.",
         "Developed Autamail, a web application to automate email communication for sponsors, chief guests, and participants of Bitbox 5.0",
@@ -35,6 +51,7 @@
       "title": "CICR JIIT 128",
       "logo": "/career/cicrjiit128_logo.jpeg",
       "start": "Jan 2025",
+      "end": "Oct 2026",
       "description": [
         "Built and programmed autonomous drones as part of club projects and demonstrations.",
         "Actively mentored juniors during Techtonic 2.0, the club's annual flagship event, by teaching concepts in AI, ML, and robotics.",
