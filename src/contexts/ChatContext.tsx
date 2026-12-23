@@ -1,6 +1,27 @@
 "use client";
 
-import { createContext, ReactNode, useContext, useEffect, useState } from "react";
+import { createContext, ReactNode, useContext, useSyncExternalStore } from "react";
+
+const STORAGE_KEY = "chatbotVisibility";
+const listeners = new Set<() => void>();
+
+function subscribe(callback: () => void) {
+  listeners.add(callback);
+  window.addEventListener("storage", callback);
+  return () => {
+    listeners.delete(callback);
+    window.removeEventListener("storage", callback);
+  };
+}
+
+function getSnapshot() {
+  const storedPreference = localStorage.getItem(STORAGE_KEY);
+  return storedPreference !== null ? storedPreference === "true" : true;
+}
+
+function getServerSnapshot() {
+  return true;
+}
 
 const ChatContext = createContext({
   isVisible: true,
@@ -14,22 +35,12 @@ interface Props {
 }
 
 export function ChatProvider({ children }: Props) {
-  const [isVisible, setIsVisible] = useState(true);
-
-  // Load the stored preference from localStorage
-  useEffect(() => {
-    const storedPreference = localStorage.getItem("chatbotVisibility");
-    if (storedPreference !== null) {
-      setIsVisible(storedPreference === "true");
-    }
-  }, []);
+  const isVisible = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 
   const toggleChatbot = () => {
-    setIsVisible((prev) => {
-      const newState = !prev;
-      localStorage.setItem("chatbotVisibility", newState.toString());
-      return newState;
-    });
+    const newState = !getSnapshot();
+    localStorage.setItem(STORAGE_KEY, newState.toString());
+    listeners.forEach((listener) => listener());
   };
 
   return (

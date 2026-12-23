@@ -1,10 +1,12 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useSyncExternalStore } from "react"
 import { ThemeProvider, useTheme } from "next-themes"
 import { Toaster } from "sonner"
 import { ChatProvider } from "@/contexts/ChatContext"
 import Chat from "./chat"
+
+const emptySubscribe = () => () => {}
 
 export default function Providers({ children }: { children: React.ReactNode }) {
   return (
@@ -25,11 +27,11 @@ export default function Providers({ children }: { children: React.ReactNode }) {
 
 function ThemedToaster() {
   const { resolvedTheme } = useTheme()
-  const [mounted, setMounted] = useState(false)
-
-  useEffect(() => {
-    setMounted(true)
-  }, [])
+  const mounted = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  )
 
   if (!mounted || !resolvedTheme) return null
 

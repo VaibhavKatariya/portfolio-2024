@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useSyncExternalStore, useMemo } from "react";
 import ChatHeader from "./ChatHeader";
 import ChatInput from "./ChatInput";
 import ChatMessages from "./ChatMessages";
@@ -9,58 +9,76 @@ import { useChatbot } from "@/contexts/ChatContext";
 import { sendMessageToGemini } from "@/utils/geminiApi";
 import { sanitizeMDX } from "@/lib/sanitizeMdx";
 
+const emptySubscribe = () => () => {};
+
+type ChatMessage = { role: string; text: string };
+
+function readStoredHistory(): { messages: ChatMessage[]; error: string | null } {
+  const savedHistory = sessionStorage.getItem("chatHistory");
+  if (!savedHistory) return { messages: [], error: null };
+  try {
+    const parsedHistory = JSON.parse(savedHistory);
+    return {
+      messages: parsedHistory.map((entry: { role: string; parts: { text: string }[] }) => ({
+        role: entry.role,
+        text: entry.parts[0].text,
+      })),
+      error: null,
+    };
+  } catch (err) {
+    console.error("Error loading chat history:", err);
+    return { messages: [], error: "Failed to load chat history." };
+  }
+}
+
 export default function Chat() {
   const { isVisible } = useChatbot();
-  const [messages, setMessages] = useState<{ role: string; text: string }[]>([]);
-  const [error, setError] = useState<string | null>(null);
+  const isClient = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
+  const initialHistory = useMemo(
+    () => (isClient ? readStoredHistory() : { messages: [], error: null }),
+    [isClient]
+  );
+  const [messagesOverride, setMessagesOverride] = useState<ChatMessage[] | null>(null);
+  const [errorOverride, setErrorOverride] = useState<string | null | undefined>(undefined);
   const [isLoading, setIsLoading] = useState<boolean>(false); // Loading state
 
-  useEffect(() => {
-    const savedHistory = sessionStorage.getItem("chatHistory");
-    if (savedHistory) {
-      try {
-        const parsedHistory = JSON.parse(savedHistory);
-        setMessages(parsedHistory.map((entry: { role: string; parts: { text: string }[] }) => ({
-          role: entry.role,
-          text: entry.parts[0].text,
-        })));
-      } catch (err) {
-        console.error("Error loading chat history:", err);
-        setError("Failed to load chat history.");
-      }
-    }
-  }, []);
+  const messages = messagesOverride ?? initialHistory.messages;
+  const error = errorOverride !== undefined ? errorOverride : initialHistory.error;
 
   const handleSendMessage = async (userInput: string) => {
     if (!userInput.trim()) return;
 
-    setError(null);
+    setErrorOverride(null);
     setIsLoading(true);
 
     const newMessages = [...messages, { role: "user", text: userInput }];
-    setMessages(newMessages);
+    setMessagesOverride(newMessages);
 
     try {
       const botResponse = await sendMessageToGemini(userInput);
 
       const safeResponse = sanitizeMDX(botResponse);
 
-      setMessages([
+      setMessagesOverride([
         ...newMessages,
         { role: "model", text: safeResponse }
       ]);
 
     } catch (err) {
       console.error("Error sending message:", err);
-      setError("Something went wrong. Please try again.");
+      setErrorOverride("Something went wrong. Please try again.");
     } finally {
       setIsLoading(false);
     }
   };
   
   const clearChat = () => {
-    setMessages([]);
-    setError(null);
+    setMessagesOverride([]);
+    setErrorOverride(null);
     setIsLoading(false);
     sessionStorage.removeItem("chatHistory");
   };
